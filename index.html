@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ciencia Digital — Explora, experimenta y aprende | La Célula</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0fdf4;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.35s ease-out;
+    }
+    .tab-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 9999px;
+    }
+    @media print {
+      header, nav, .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+      }
+      .tab-section {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-teal-50/50 to-sky-50">
+
+  <!-- Toast Notification Container (Reemplaza alert()) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Modal Discreto para Editar Datos del Autor -->
+  <div id="authorsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-emerald-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">👤</span>
+          Datos del Autor / Docente
+        </h3>
+        <button onclick="closeAuthorsModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Autoría individual configurada para el Trabajo Final. Puedes ajustar el nombre o el enlace público del portafolio si lo deseas.</p>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Autor del Recurso Educativo</label>
+          <input id="inputAuthor1" type="text" value="Camila Andrea Sanchez Sarmiento" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-sky-700 mb-1">Enlace Público del Sitio (Para Ficha / Portafolio)</label>
+          <input id="inputPublicUrl" type="url" placeholder="https://sites.google.com/view/ciencia-digital-camila" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm" />
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeAuthorsModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+        <button onclick="saveAuthors()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-sky-600 hover:from-emerald-700 hover:to-sky-700 shadow-md">Guardar Datos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Superior de Autoría Individual -->
+  <div class="bg-slate-900 text-white text-xs sm:text-sm py-2 px-4 border-b border-emerald-500/30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-500/30">
+          <span>🎓</span> Trabajo Final Individual — Seminario de TIC
+        </span>
+        <span class="text-slate-200">
+          <strong class="text-emerald-400">Autor:</strong>
+          <span id="displayAuthor1" class="font-semibold underline decoration-emerald-500/50">Camila Andrea Sanchez Sarmiento</span>
+        </span>
+      </div>
+      <button onclick="openAuthorsModal()" class="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white border border-slate-700 font-semibold text-xs transition shadow-sm">
+        ✏️ Ajustar Datos
+      </button>
+    </div>
+  </div>
+
+  <!-- Header & Navegación Principal -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- Identidad y Logo Vectorial Propio -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('inicio')">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-sky-600 p-2 shadow-md flex items-center justify-center shrink-0">
+          <!-- Logotipo SVG Personalizado: Hoja + Órbita Atómica + Célula -->
+          <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(-30 32 32)" stroke="#A7F3D0" stroke-width="2.5"/>
+            <ellipse cx="32" cy="32" rx="26" ry="11" transform="rotate(30 32 32)" stroke="#BAE6FD" stroke-width="2.5"/>
+            <path d="M32 14C22 18 18 28 22 38C25 45 32 48 32 48C32 48 39 45 42 38C46 28 42 18 32 14Z" fill="#ECFDF5"/>
+            <path d="M32 18V46M32 28L25 23M32 35L39 29" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="49" cy="18" r="3.5" fill="#38BDF8"/>
+            <circle cx="15" cy="46" r="3.5" fill="#34D399"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-bold bg-gradient-to-r from-emerald-700 via-teal-700 to-sky-700 bg-clip-text text-transparent leading-tight">
+            Ciencia Digital
+          </h1>
+          <p class="text-xs font-medium text-slate-500">Explora, experimenta y aprende • Ciencias Naturales</p>
+        </div>
+      </div>
+
+      <!-- Menú de Navegación por Pestañas -->
+      <nav aria-label="Navegación principal" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <button data-tab="inicio" onclick="switchTab('inicio')" class="nav-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
+          <span>🏠</span> Inicio
+        </button>
+        <button data-tab="aprende" onclick="switchTab('aprende')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition flex items-center gap-1.5">
+          <span>🧬</span> Aprende
+        </button>
+        <button data-tab="observa" onclick="switchTab('observa')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition flex items-center gap-1.5">
+          <span>🎬</span> Observa
+        </button>
+        <button data-tab="experimenta" onclick="switchTab('experimenta')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition flex items-center gap-1.5">
+          <span>🔬</span> Experimenta
+        </button>
+        <button data-tab="juega" onclick="switchTab('juega')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition flex items-center gap-1.5">
+          <span>🎮</span> Juega
+        </button>
+        <button data-tab="evalua" onclick="switchTab('evalua')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition flex items-center gap-1.5">
+          <span>📝</span> Evalúate
+        </button>
+        <button data-tab="ficha" onclick="switchTab('ficha')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition flex items-center gap-1.5">
+          <span>📋</span> Ficha Pedagógica
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 1: INICIO                                                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-inicio" class="tab-section active space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-800 to-sky-900 text-white p-6 sm:p-10 lg:p-12 shadow-xl">
+        <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-72 h-72 rounded-full bg-sky-400/15 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-emerald-200 text-xs sm:text-sm font-semibold">
+              <span>🌱</span> Recurso Educativo Digital • Educación Básica Secundaria (6° - 7°)
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+              Descubre el maravilloso mundo de <span class="text-emerald-300">La Célula</span>
+            </h2>
+            <p class="text-emerald-50/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+              Bienvenido a <strong>Ciencia Digital</strong>, un entorno interactivo creado por <strong>Camila Andrea Sanchez Sarmiento</strong> para comprender la unidad estructural y funcional de todos los seres vivos mediante infografía original, video educativo narrado, laboratorio virtual, videojuegos y evaluación inmediata.
+            </p>
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-emerald-950/60 border border-emerald-400/30 text-xs sm:text-sm text-emerald-200">
+              <span>👩‍🏫</span>
+              <span><strong>Docente Desarrolladora:</strong> <span class="heroAuthorName font-bold text-white">Camila Andrea Sanchez Sarmiento</span></span>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button onclick="switchTab('aprende')" class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                <span>🚀</span> Comenzar Exploración
+              </button>
+              <button onclick="switchTab('experimenta')" class="px-6 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 font-bold text-sm sm:text-base backdrop-blur-sm transition flex items-center gap-2">
+                <span>🔬</span> Ir al Laboratorio Virtual
+              </button>
+            </div>
+          </div>
+
+          <!-- Ilustración Vectorial Célula Animada -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="w-full max-w-sm bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 shadow-2xl animate-float">
+              <svg viewBox="0 0 320 240" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                <!-- Membrana externa -->
+                <path d="M55,120 C45,65 105,30 165,35 C225,40 275,75 270,130 C265,185 210,210 150,205 C90,200 65,175 55,120 Z" fill="#10B981" fill-opacity="0.25" stroke="#34D399" stroke-width="5"/>
+                <!-- Citoplasma -->
+                <path d="M68,120 C60,75 112,45 164,49 C216,53 258,83 254,128 C250,173 203,195 151,191 C99,187 76,165 68,120 Z" fill="#064E3B" fill-opacity="0.65"/>
+                <!-- Núcleo y Nucleolo -->
+                <circle cx="155" cy="118" r="38" fill="#0284C7" stroke="#7DD3FC" stroke-width="4"/>
+                <circle cx="155" cy="118" r="14" fill="#E0F2FE"/>
+                <!-- Mitocondrias -->
+                <g transform="translate(95, 85) rotate(-25)">
+                  <rect x="-18" y="-9" width="36" height="18" rx="9" fill="#F59E0B" stroke="#FDE68A" stroke-width="2"/>
+                  <path d="M-12,0 L-6,-4 L0,4 L6,-4 L12,0" stroke="#78350F" stroke-width="2" fill="none"/>
+                </g>
+                <g transform="translate(215, 145) rotate(20)">
+                  <rect x="-18" y="-9" width="36" height="18" rx="9" fill="#F59E0B" stroke="#FDE68A" stroke-width="2"/>
+                  <path d="M-12,0 L-6,-4 L0,4 L6,-4 L12,0" stroke="#78350F" stroke-width="2" fill="none"/>
+                </g>
+                <!-- Retículo y Ribosomas -->
+                <path d="M115,155 Q155,175 195,155" stroke="#A7F3D0" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <circle cx="110" cy="135" r="3" fill="#FDE047"/>
+                <circle cx="205" cy="95" r="3" fill="#FDE047"/>
+                <circle cx="135" cy="70" r="3" fill="#FDE047"/>
+                <circle cx="185" cy="172" r="3" fill="#FDE047"/>
+                <!-- Etiquetas -->
+                <text x="155" y="228" text-anchor="middle" fill="#A7F3D0" font-size="12" font-weight="bold">Unidad Estructural y Funcional de la Vida</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Tarjetas de Acceso Rápido -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-2xl font-bold text-slate-800">Ruta de Aprendizaje Interactivo</h3>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">5 Módulos Activos</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Tarjeta 1: Aprende -->
+          <div onclick="switchTab('aprende')" class="group cursor-pointer bg-white rounded-3xl p-5 border border-emerald-100 shadow-sm hover:shadow-xl hover:border-emerald-400 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🧬</div>
+              <h4 class="font-display text-lg font-bold text-slate-800 group-hover:text-emerald-700">Aprende</h4>
+              <p class="text-xs text-slate-600 mt-1">Contenidos educativos, exploración de organelos e infografía original descargable.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-emerald-600 flex items-center justify-between">
+              <span>Explorar teoría</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- Tarjeta 2: Observa -->
+          <div onclick="switchTab('observa')" class="group cursor-pointer bg-white rounded-3xl p-5 border border-sky-100 shadow-sm hover:shadow-xl hover:border-sky-400 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🎬</div>
+              <h4 class="font-display text-lg font-bold text-slate-800 group-hover:text-sky-700">Observa</h4>
+              <p class="text-xs text-slate-600 mt-1">Video educativo animado con narración sincronizada y guion didáctico.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-sky-600 flex items-center justify-between">
+              <span>Ver clase audiovisual</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- Tarjeta 3: Experimenta -->
+          <div onclick="switchTab('experimenta')" class="group cursor-pointer bg-white rounded-3xl p-5 border border-teal-100 shadow-sm hover:shadow-xl hover:border-teal-400 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🔬</div>
+              <h4 class="font-display text-lg font-bold text-slate-800 group-hover:text-teal-700">Experimenta</h4>
+              <p class="text-xs text-slate-600 mt-1">Laboratorio virtual con Microscopio Óptico, Simulador de Ósmosis y Guía de Trabajo.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-teal-600 flex items-center justify-between">
+              <span>Entrar al laboratorio</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- Tarjeta 4: Juega -->
+          <div onclick="switchTab('juega')" class="group cursor-pointer bg-white rounded-3xl p-5 border border-amber-100 shadow-sm hover:shadow-xl hover:border-amber-400 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🎮</div>
+              <h4 class="font-display text-lg font-bold text-slate-800 group-hover:text-amber-700">Juega</h4>
+              <p class="text-xs text-slate-600 mt-1">Videojuego estilo Scratch con puntuación + 2 actividades interactivas tipo Wordwall/Educaplay.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-amber-600 flex items-center justify-between">
+              <span>Jugar y practicar</span>
+              <span>→</span>
+            </div>
+          </div>
+
+          <!-- Tarjeta 5: Evalúate -->
+          <div onclick="switchTab('evalua')" class="group cursor-pointer bg-white rounded-3xl p-5 border border-indigo-100 shadow-sm hover:shadow-xl hover:border-indigo-400 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">📝</div>
+              <h4 class="font-display text-lg font-bold text-slate-800 group-hover:text-indigo-700">Evalúate</h4>
+              <p class="text-xs text-slate-600 mt-1">Cuestionario digital de 10 preguntas con retroalimentación detallada y certificado.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-indigo-600 flex items-center justify-between">
+              <span>Iniciar prueba</span>
+              <span>→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Objetivos de Aprendizaje y Propósito Pedagógico -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm">
+          <h4 class="font-display text-lg font-bold text-emerald-800 mb-3 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center">🎯</span>
+            Objetivos de Aprendizaje
+          </h4>
+          <ul class="space-y-2.5 text-sm text-slate-700">
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">✓</span>
+              <span>Reconocer la célula como la unidad básica, estructural, funcional y de origen de todos los seres vivos.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">✓</span>
+              <span>Diferenciar las características principales entre células procariotas y eucariotas (animal y vegetal).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold">✓</span>
+              <span>Relacionar cada organelo celular con su función vital mediante simulaciones prácticas y juegos educativos.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-sky-100 shadow-sm">
+          <h4 class="font-display text-lg font-bold text-sky-800 mb-3 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-sky-100 flex items-center justify-center">💻</span>
+            Integración de Competencias TIC
+          </h4>
+          <p class="text-sm text-slate-700 leading-relaxed mb-3">
+            Este entorno web integra recursos digitales propios creados específicamente para dinamizar la enseñanza de las Ciencias Naturales en educación básica secundaria, superando el modelo pasivo de lectura mediante:
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">Infografía Interactiva</span>
+            <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold border border-sky-200">Video Narrado</span>
+            <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold border border-teal-200">Microscopio Virtual</span>
+            <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200">Gamificación Scratch</span>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200">Evaluación Formativa</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: APRENDE (CONTENIDO EDUCATIVO + INFOGRAFÍA ORIGINAL)        -->
+    <!-- ===================================================================== -->
+    <section id="tab-aprende" class="tab-section space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-100 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Módulo 1 • Contenido Educativo</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">La Célula: Unidad Fundamental de la Vida</h2>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
+            Grado 6° - 7° • Biología Celular
+          </span>
+        </div>
+
+        <!-- Postulados de la Teoría Celular -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200">
+            <div class="text-2xl mb-2">🧱</div>
+            <h3 class="font-bold text-emerald-900 text-base mb-1">1. Unidad Estructural</h3>
+            <p class="text-xs sm:text-sm text-slate-700">Todos los seres vivos están formados por una (unicelulares) o millones de células (pluricelulares).</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-200">
+            <div class="text-2xl mb-2">⚡</div>
+            <h3 class="font-bold text-sky-900 text-base mb-1">2. Unidad Funcional</h3>
+            <p class="text-xs sm:text-sm text-slate-700">En el interior de cada célula ocurren todas las funciones vitales: nutrición, relación y reproducción.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200">
+            <div class="text-2xl mb-2">🌱</div>
+            <h3 class="font-bold text-amber-900 text-base mb-1">3. Unidad de Origen</h3>
+            <p class="text-xs sm:text-sm text-slate-700">Toda célula proviene exclusivamente de otra célula preexistente mediante división celular.</p>
+          </div>
+        </div>
+
+        <!-- Explorador Interactivo: Célula Animal vs Célula Vegetal -->
+        <div class="bg-slate-50 rounded-3xl p-5 sm:p-6 border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="font-display text-xl font-bold text-slate-800">Explorador Interactivo de Organelos</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Alterna entre Célula Animal y Vegetal y selecciona cada organelo para conocer su función y ejemplo cotidiano.</p>
+            </div>
+            <div class="inline-flex rounded-2xl bg-white p-1 border border-slate-200 shadow-sm">
+              <button id="btnCellAnimal" onclick="selectCellModel('animal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 text-white transition">
+                🐾 Célula Animal
+              </button>
+              <button id="btnCellVegetal" onclick="selectCellModel('vegetal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-emerald-700 transition">
+                🌿 Célula Vegetal
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Diagrama SVG Interactivo -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-4 border border-slate-200 flex flex-col items-center">
+              <div id="cellDiagramContainer" class="w-full max-w-md"></div>
+              <p class="text-xs text-slate-400 mt-2 text-center">Haz clic en cualquier botón de organelo o directamente sobre el esquema</p>
+            </div>
+
+            <!-- Panel de Información del Organelo Seleccionado -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="flex flex-wrap gap-2" id="organelleButtons"></div>
+
+              <div id="organelleDetailCard" class="bg-white rounded-2xl p-5 border-2 border-emerald-200 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <span id="orgBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Presente en ambas</span>
+                  <span id="orgIcon" class="text-3xl">🧠</span>
+                </div>
+                <h4 id="orgTitle" class="font-display text-xl font-bold text-slate-800">Núcleo Celular</h4>
+                <p id="orgDesc" class="text-sm text-slate-700 leading-relaxed">
+                  Es el centro de control de la célula eucariota. Contiene el material genético (ADN) rodeado por una doble membrana nuclear y dirige todas las actividades celulares.
+                </p>
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-100 text-xs text-sky-900">
+                  <strong>💡 Analogía cotidiana:</strong> <span id="orgAnalogy">Es como la alcaldía o torre de control de una ciudad, donde se guardan los planos maestros y se toman las decisiones.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFOGRAFÍA ORIGINAL INTEGRADA -->
+      <div id="infografiaSection" class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-300 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Recurso Gráfico Original • Diseño Propio</span>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Infografía: Anatomía y Tipos de Células</h3>
+          </div>
+          <button onclick="window.print()" class="no-print px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2 transition">
+            <span>🖨️</span> Imprimir / Guardar PDF
+          </button>
+        </div>
+
+        <!-- Diseño Visual Tipo Infografía -->
+        <div class="rounded-3xl overflow-hidden border-2 border-teal-700 bg-gradient-to-b from-teal-900 via-emerald-900 to-slate-900 text-white p-6 sm:p-8 space-y-6">
+          <div class="text-center border-b border-emerald-500/30 pb-5">
+            <p class="text-xs uppercase tracking-widest text-emerald-300 font-bold">Ciencia Digital • Infografía Educativa</p>
+            <h4 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">¿CÓMO ESTÁN FORMADOS LOS SERES VIVOS?</h4>
+            <p class="text-sm text-emerald-100 mt-1">Comparación visual entre Célula Procariota y Célula Eucariota</p>
+          </div>
+
+          <!-- Fila 1: Procariota vs Eucariota -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-amber-400/40">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">CÉLULA PROCARIOTA</span>
+                <span class="text-2xl">🦠</span>
+              </div>
+              <ul class="space-y-2 text-xs sm:text-sm text-emerald-50">
+                <li>• <strong>Sin núcleo definido:</strong> Su ADN está libre en el citoplasma (nucleoide).</li>
+                <li>• <strong>Tamaño pequeño:</strong> Entre 1 y 10 micrómetros (µm).</li>
+                <li>• <strong>Organelos simples:</strong> Posee ribosomas, pared celular y a veces flagelo.</li>
+                <li>• <strong>Ejemplos:</strong> Bacterias (<em>Escherichia coli</em>) y arqueas.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-sky-400/40">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-sky-400 text-slate-950 text-xs font-extrabold">CÉLULA EUCARIOTA</span>
+                <span class="text-2xl">🧬</span>
+              </div>
+              <ul class="space-y-2 text-xs sm:text-sm text-emerald-50">
+                <li>• <strong>Con núcleo verdadero:</strong> ADN protegido por una membrana nuclear.</li>
+                <li>• <strong>Mayor tamaño:</strong> Entre 10 y 100 micrómetros (µm).</li>
+                <li>• <strong>Organelos especializados:</strong> Mitocondrias, aparato de Golgi, retículo, etc.</li>
+                <li>• <strong>Ejemplos:</strong> Animales, plantas, hongos y protistas.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Fila 2: Tabla comparativa rápida Animal vs Vegetal -->
+          <div class="bg-white text-slate-800 rounded-2xl p-5">
+            <h5 class="font-display text-lg font-bold text-center text-teal-900 mb-4">Diferencias Clave en Células Eucariotas</h5>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                <p class="font-bold text-sky-800 mb-1">🐾 Exclusivo Célula Animal</p>
+                <p class="text-slate-600">• Centriolos (división celular)<br>• Lisosomas abundantes<br>• Forma irregular y flexible</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+                <p class="font-bold text-teal-800 mb-1">🤝 Compartido por Ambas</p>
+                <p class="text-slate-600">• Núcleo con ADN<br>• Membrana plasmática<br>• Mitocondrias y Ribosomas</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <p class="font-bold text-emerald-800 mb-1">🌿 Exclusivo Célula Vegetal</p>
+                <p class="text-slate-600">• Pared celular de celulosa<br>• Cloroplastos (fotosíntesis)<br>• Gran vacuola central</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between text-xs text-emerald-300 pt-2 border-t border-emerald-500/30">
+            <span>Elaborado por: <strong id="infografiaAuthors" class="text-white">Camila Andrea Sanchez Sarmiento</strong></span>
+            <span>Seminario de TIC Aplicadas a las Ciencias Naturales</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: OBSERVA (VIDEO EDUCATIVO ELABORADO POR LA AUTORA)          -->
+    <!-- ===================================================================== -->
+    <section id="tab-observa" class="tab-section space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-100 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Módulo 2 • Video educativo elaborado por Camila Andrea Sanchez Sarmiento</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Video Educativo: Viaje al Interior de la Célula</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-sky-50 px-3 py-2 rounded-xl border border-sky-200 cursor-pointer">
+              <input id="voiceNarrationToggle" type="checkbox" checked class="accent-sky-600 w-4 h-4" />
+              <span>🔊 Narración de voz en español</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Reproductor Multimedia Interactivo Integrado -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="relative rounded-3xl overflow-hidden bg-slate-950 border-4 border-slate-800 shadow-xl aspect-video flex flex-col justify-between">
+              <!-- Escenario Animado de la Clase -->
+              <canvas id="videoCanvas" class="w-full h-full block"></canvas>
+
+              <!-- Subtítulos estilo cine educativo -->
+              <div class="absolute bottom-14 inset-x-4 flex justify-center pointer-events-none">
+                <div id="videoSubtitle" class="bg-slate-950/85 text-white text-xs sm:text-sm md:text-base px-4 py-2 rounded-xl border border-white/15 text-center max-w-2xl shadow-lg">
+                  Presiona "Reproducir Clase" para iniciar el video educativo narrado sobre la célula.
+                </div>
+              </div>
+
+              <!-- Barra de Controles del Video -->
+              <div class="bg-slate-900/95 px-4 py-2.5 flex items-center gap-3 border-t border-slate-800">
+                <button id="btnPlayVideo" onclick="toggleEducationalVideo()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+                  <span>▶</span> Reproducir Clase
+                </button>
+                <button onclick="restartEducationalVideo()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs" title="Reiniciar">
+                  ↺
+                </button>
+                <div class="flex-1 bg-slate-700 h-2 rounded-full overflow-hidden cursor-pointer" onclick="seekVideo(event)">
+                  <div id="videoProgressBar" class="bg-gradient-to-r from-emerald-400 to-sky-400 h-full w-0 transition-all"></div>
+                </div>
+                <span id="videoTimeLabel" class="text-xs font-mono text-slate-300">00:00 / 01:00</span>
+              </div>
+            </div>
+
+            <!-- Opción para vincular enlace externo de YouTube/Drive si grabó video adicional -->
+            <div class="bg-sky-50/70 rounded-2xl p-4 border border-sky-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="flex-1">
+                <label class="block text-xs font-bold text-sky-900 mb-1">🔗 ¿Subiste tu video grabado a YouTube o Google Drive? Pega el enlace aquí (Opcional):</label>
+                <input id="externalVideoUrl" type="url" placeholder="https://www.youtube.com/watch?v=... o enlace de Google Drive" class="w-full px-3 py-2 rounded-xl border border-sky-300 bg-white text-xs outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <button onclick="loadExternalVideo()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0 self-end">
+                Incrustar Video Externo
+              </button>
+            </div>
+            <div id="externalVideoContainer" class="hidden rounded-2xl overflow-hidden border border-slate-200 aspect-video"></div>
+          </div>
+
+          <!-- Guion Pedagógico por Escenas -->
+          <div class="lg:col-span-4 bg-slate-50 rounded-3xl p-5 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display text-lg font-bold text-slate-800 mb-2">📑 Escenas del Video Educativo</h3>
+              <p class="text-xs text-slate-500 mb-4">Haz clic en cualquier capítulo para saltar directamente a ese momento:</p>
+              <div id="videoChaptersList" class="space-y-2.5"></div>
+            </div>
+            <div class="mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+              <strong>🎙️ Producción Docente:</strong> Video educativo elaborado por <strong class="heroAuthorName">Camila Andrea Sanchez Sarmiento</strong> para estudiantes de grado 6° y 7° con apoyo visual animado.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 4: EXPERIMENTA (LABORATORIO VIRTUAL + GUÍA DE TRABAJO)        -->
+    <!-- ===================================================================== -->
+    <section id="tab-experimenta" class="tab-section space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-teal-100 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Módulo 3 • Simulación Científica & PhET</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Laboratorio Virtual de Biología Celular</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-2xl bg-slate-100 p-1 border border-slate-200">
+              <button id="btnLabMicroscope" onclick="switchLabMode('microscope')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-sm transition">
+                🔬 Microscopio Óptico Virtual
+              </button>
+              <button id="btnLabOsmosis" onclick="switchLabMode('osmosis')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-teal-700 transition">
+                💧 Simulador de Ósmosis
+              </button>
+            </div>
+            <a href="https://phet.colorado.edu/es/simulations/filter?subjects=biology&type=html" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>🧪</span> Simulaciones PhET Biología ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- MODO A: MICROSCOPIO ÓPTICO VIRTUAL -->
+        <div id="lab-microscope" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Controles del Microscopio -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-3xl p-5 border border-slate-200 space-y-5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-teal-800 mb-2">1. Selecciona la Muestra Biológica</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setSpecimen('cebolla')" id="spec-cebolla" class="spec-btn p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-left text-xs font-bold text-teal-900">
+                  🧅 Epidermis de Cebolla<br><span class="font-normal text-slate-600">Célula Vegetal</span>
+                </button>
+                <button onclick="setSpecimen('epitelial')" id="spec-epitelial" class="spec-btn p-3 rounded-xl border border-slate-200 bg-white text-left text-xs font-bold text-slate-700 hover:border-teal-400">
+                  🧬 Mucosa Bucal<br><span class="font-normal text-slate-500">Célula Animal</span>
+                </button>
+                <button onclick="setSpecimen('elodea')" id="spec-elodea" class="spec-btn p-3 rounded-xl border border-slate-200 bg-white text-left text-xs font-bold text-slate-700 hover:border-teal-400">
+                  🌿 Hoja de Elodea<br><span class="font-normal text-slate-500">Cloroplastos vivos</span>
+                </button>
+                <button onclick="setSpecimen('bacteria')" id="spec-bacteria" class="spec-btn p-3 rounded-xl border border-slate-200 bg-white text-left text-xs font-bold text-slate-700 hover:border-teal-400">
+                  🦠 Yogur / <em>Lactobacillus</em><br><span class="font-normal text-slate-500">Célula Procariota</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-teal-800 mb-2">2. Objetivo de Aumento (Lente)</label>
+              <div class="grid grid-cols-4 gap-2">
+                <button onclick="setMagnification(4)" id="mag-4" class="mag-btn py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">4x</button>
+                <button onclick="setMagnification(10)" id="mag-10" class="mag-btn py-2 rounded-xl bg-teal-600 text-white font-bold text-xs">10x</button>
+                <button onclick="setMagnification(40)" id="mag-40" class="mag-btn py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">40x</button>
+                <button onclick="setMagnification(100)" id="mag-100" class="mag-btn py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">100x</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold text-teal-800 mb-1">
+                <span>3. Tornillo Micrométrico (Enfoque)</span>
+                <span id="focusQualityLabel" class="text-emerald-600">Enfoque Óptimo (100%)</span>
+              </div>
+              <input id="focusSlider" type="range" min="0" max="100" value="50" oninput="updateMicroscope()" class="w-full accent-teal-600 cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>Desenfocado (-)</span>
+                <span>Punto Focal (50)</span>
+                <span>Desenfocado (+)</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold text-teal-800 mb-1">
+                <span>4. Intensidad del Condensador de Luz</span>
+                <span id="lightLevelLabel">85%</span>
+              </div>
+              <input id="lightSlider" type="range" min="30" max="120" value="85" oninput="updateMicroscope()" class="w-full accent-amber-500 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Ocular del Microscopio -->
+          <div class="lg:col-span-7 flex flex-col items-center bg-slate-900 rounded-3xl p-6 text-white shadow-inner">
+            <div class="flex items-center justify-between w-full mb-3 text-xs">
+              <span class="px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 font-semibold">
+                Ocular 10x × Objetivo <span id="totalMagDisplay">10x = 100x</span>
+              </span>
+              <span id="specimenTitleDisplay" class="font-bold text-emerald-300">Epidermis de Cebolla (Allium cepa)</span>
+            </div>
+
+            <!-- Campo visual circular -->
+            <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full border-8 border-slate-700 shadow-2xl overflow-hidden bg-slate-100 flex items-center justify-center">
+              <canvas id="microscopeCanvas" class="w-full h-full block"></canvas>
+              <!-- Retícula de medición -->
+              <div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-30">
+                <div class="w-full h-px bg-slate-900"></div>
+                <div class="h-full w-px bg-slate-900 absolute"></div>
+              </div>
+            </div>
+
+            <div id="specimenObservationNote" class="mt-4 bg-white/10 rounded-2xl p-4 text-xs sm:text-sm text-slate-200 w-full border border-white/10">
+              <strong>Observación Microscópica:</strong> Se distinguen células poliédricas alargadas delimitadas por una pared celular rígida de celulosa y núcleos teñidos con azul de metileno.
+            </div>
+          </div>
+        </div>
+
+        <!-- MODO B: SIMULADOR DE ÓSMOSIS CELULAR -->
+        <div id="lab-osmosis" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 bg-slate-50 rounded-3xl p-5 border border-slate-200 space-y-4">
+            <h3 class="font-display text-lg font-bold text-slate-800">Control de Concentración del Medio</h3>
+            <p class="text-xs text-slate-600">Selecciona el tipo de solución externa en la que se sumergen una célula animal (glóbulo rojo) y una célula vegetal:</p>
+
+            <div class="space-y-2.5">
+              <button onclick="setOsmosisState('hypotonic')" id="osm-hypotonic" class="osm-btn w-full p-3.5 rounded-2xl border border-slate-200 bg-white text-left hover:border-sky-400 transition">
+                <div class="font-bold text-sm text-sky-800">💧 Medio Hipotónico (Baja salinidad / Agua pura)</div>
+                <p class="text-xs text-slate-600 mt-0.5">Mayor concentración de agua afuera → El agua entra a la célula.</p>
+              </button>
+
+              <button onclick="setOsmosisState('isotonic')" id="osm-isotonic" class="osm-btn w-full p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left transition">
+                <div class="font-bold text-sm text-emerald-800">⚖️ Medio Isotónico (Equilibrio salino 0.9%)</div>
+                <p class="text-xs text-slate-600 mt-0.5">Igual concentración adentro y afuera → Flujo de agua equilibrado.</p>
+              </button>
+
+              <button onclick="setOsmosisState('hypertonic')" id="osm-hypertonic" class="osm-btn w-full p-3.5 rounded-2xl border border-slate-200 bg-white text-left hover:border-amber-400 transition">
+                <div class="font-bold text-sm text-amber-800">🧂 Medio Hipertónico (Alta salinidad)</div>
+                <p class="text-xs text-slate-600 mt-0.5">Menor concentración de agua afuera → El agua sale de la célula.</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-gradient-to-br from-sky-900 to-teal-900 rounded-3xl p-6 text-white">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <!-- Célula Animal -->
+              <div class="bg-white/10 rounded-2xl p-4 text-center border border-white/15">
+                <h4 class="font-bold text-sm text-sky-200 mb-2">🐾 Célula Animal (Glóbulo Rojo)</h4>
+                <div class="h-36 flex items-center justify-center">
+                  <div id="animalOsmosisVisual" class="w-24 h-24 rounded-full bg-rose-500 border-4 border-rose-300 flex items-center justify-center shadow-lg transition-all duration-500">
+                    <span class="text-xs font-bold text-white" id="animalOsmosisStatus">Normal</span>
+                  </div>
+                </div>
+                <p id="animalOsmosisDesc" class="text-xs text-sky-100 mt-2">Mantiene su forma bicóncava normal en equilibrio.</p>
+              </div>
+
+              <!-- Célula Vegetal -->
+              <div class="bg-white/10 rounded-2xl p-4 text-center border border-white/15">
+                <h4 class="font-bold text-sm text-emerald-200 mb-2">🌿 Célula Vegetal (Con Pared)</h4>
+                <div class="h-36 flex items-center justify-center">
+                  <div class="w-28 h-28 rounded-2xl border-4 border-emerald-400 bg-emerald-950/50 flex items-center justify-center p-2">
+                    <div id="vegetalOsmosisVisual" class="w-20 h-20 rounded-xl bg-emerald-500/80 border-2 border-lime-300 flex items-center justify-center transition-all duration-500">
+                      <span class="text-xs font-bold text-white" id="vegetalOsmosisStatus">Flácida</span>
+                    </div>
+                  </div>
+                </div>
+                <p id="vegetalOsmosisDesc" class="text-xs text-emerald-100 mt-2">Equilibrio hídrico sin presión excesiva.</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-black/25 text-xs text-teal-100">
+              <strong>Conclusión Experimental:</strong> Gracias a su <strong>pared celular rígida</strong>, la célula vegetal resiste medios hipotónicos volviéndose turgente sin estallar, a diferencia de la célula animal que puede sufrir citólisis.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUÍA DE TRABAJO DEL LABORATORIO -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-teal-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold">Actividad Práctica Evaluable</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">📋 Guía de Trabajo del Laboratorio Virtual</h3>
+          </div>
+          <button onclick="saveLabGuide()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow">
+            💾 Guardar Respuestas de Guía
+          </button>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 mb-5">Completa tu registro científico tras manipular el microscopio virtual y el simulador de ósmosis:</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-800 mb-2">1. Observación en Microscopio (40x):</label>
+            <p class="text-xs text-slate-600 mb-2">¿Qué diferencia visual notaste entre la muestra de cebolla y la de mucosa bucal?</p>
+            <textarea id="labQ1" rows="3" placeholder="Escribe tu observación aquí..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-800 mb-2">2. Hipótesis sobre Ósmosis:</label>
+            <p class="text-xs text-slate-600 mb-2">¿Por qué una planta se marchita cuando se riega con agua muy salada (medio hipertónico)?</p>
+            <textarea id="labQ2" rows="3" placeholder="Redacta tu explicación científica..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-800 mb-2">3. Identificación Procariota:</label>
+            <p class="text-xs text-slate-600 mb-2">Al observar <em>Lactobacillus</em> en 100x, ¿por qué no se observa un núcleo definido?</p>
+            <textarea id="labQ3" rows="3" placeholder="Justifica tu respuesta..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 5: JUEGA (VIDEOJUEGO SCRATCH + 2 ACTIVIDADES INTERACTIVAS)    -->
+    <!-- ===================================================================== -->
+    <section id="tab-juega" class="tab-section space-y-8">
+      <!-- 1. VIDEOJUEGO EDUCATIVO ESTILO SCRATCH -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-300 shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Videojuego Educativo • Programación por Bloques / Scratch</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">🚀 Misión Celular: Rescate de Organelos</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+              Puntos: <span id="scratchScore" class="text-base text-emerald-700">0</span>
+            </div>
+            <div class="px-3.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-900">
+              Vidas: <span id="scratchLives">❤️❤️❤️</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Escenario estilo Scratch -->
+          <div class="lg:col-span-8">
+            <div class="relative rounded-3xl overflow-hidden border-4 border-amber-400 bg-slate-900 shadow-lg">
+              <!-- Barra superior estilo Scratch -->
+              <div class="bg-amber-400 px-4 py-2 flex items-center justify-between text-slate-950 text-xs font-bold">
+                <div class="flex items-center gap-2">
+                  <button onclick="startScratchGame()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1 shadow-sm">
+                    <span>🚩</span> Iniciar Juego
+                  </button>
+                  <button onclick="stopScratchGame()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">
+                    🛑 Detener
+                  </button>
+                </div>
+                <span>Usa ⬅️ ➡️ o toca los botones para mover la Nanocápsula</span>
+              </div>
+
+              <canvas id="scratchCanvas" class="w-full h-72 sm:h-80 block bg-gradient-to-b from-teal-950 to-slate-950"></canvas>
+
+              <!-- Modal de Pregunta al atrapar organelo -->
+              <div id="scratchQuizOverlay" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm p-5 flex flex-col justify-center items-center text-center text-white">
+                <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold mb-2">¡Organelo Capturado! Responde para ganar +20 pts</span>
+                <h4 id="scratchQuestionText" class="font-display text-base sm:text-lg font-bold max-w-lg mb-4">¿Cuál es la función de la mitocondria?</h4>
+                <div id="scratchOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg"></div>
+                <p id="scratchFeedbackText" class="mt-3 text-xs font-bold text-emerald-300 h-5"></p>
+              </div>
+            </div>
+
+            <!-- Controles táctiles para móvil/tablet -->
+            <div class="flex justify-center gap-4 mt-3 sm:hidden">
+              <button ontouchstart="moveScratchShip(-1)" onclick="moveScratchShip(-1)" class="px-6 py-3 rounded-2xl bg-amber-500 text-white font-bold text-lg shadow">⬅️</button>
+              <button ontouchstart="moveScratchShip(1)" onclick="moveScratchShip(1)" class="px-6 py-3 rounded-2xl bg-amber-500 text-white font-bold text-lg shadow">➡️</button>
+            </div>
+          </div>
+
+          <!-- Instrucciones y enlace externo Scratch -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 space-y-2">
+              <h4 class="font-bold text-amber-900 text-sm">🕹️ ¿Cómo jugar?</h4>
+              <ul class="text-xs text-slate-700 space-y-1.5">
+                <li>1. Presiona la bandera verde <strong>🚩 Iniciar Juego</strong>.</li>
+                <li>2. Mueve la nanocápsula científica para atrapar los organelos que caen (🧬, ⚡, 🌿) y esquiva los virus (👾).</li>
+                <li>3. Al atrapar un organelo, responde la pregunta de trivia celular para sumar <strong>+20 puntos</strong> y recibir retroalimentación.</li>
+              </ul>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
+              <label class="block text-xs font-bold text-slate-700">🐱 Enlace a proyecto en Scratch.mit.edu (Opcional):</label>
+              <input id="scratchProjectUrl" type="url" placeholder="https://scratch.mit.edu/projects/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none" />
+              <button onclick="openScratchExternal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">
+                Abrir Enlace de Scratch
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ACTIVIDADES INTERACTIVAS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- ACTIVIDAD INTERACTIVA 1: Clasificación Rápida (Estilo Wordwall) -->
+        <div class="bg-white rounded-3xl p-6 border border-sky-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">Actividad Interactiva 1 • Clasificación</span>
+              <span id="act1ScoreBadge" class="text-xs font-bold text-emerald-700">Aciertos: 0 / 6</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-800 mb-1">Clasificador Celular</h3>
+            <p class="text-xs text-slate-600 mb-4">Selecciona a qué tipo de célula pertenece cada estructura:</p>
+
+            <div id="wordwallList" class="space-y-2.5"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+            <button onclick="resetActivity1()" class="text-xs font-bold text-slate-500 hover:text-slate-800">↺ Reiniciar actividad</button>
+            <button onclick="checkActivity1()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow">Verificar Clasificación</button>
+          </div>
+        </div>
+
+        <!-- ACTIVIDAD INTERACTIVA 2: Relacionar Organelo y Función (Estilo Educaplay) -->
+        <div class="bg-white rounded-3xl p-6 border border-emerald-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Actividad Interactiva 2 • Emparejamiento</span>
+              <span id="act2ScoreBadge" class="text-xs font-bold text-emerald-700">Parejas: 0 / 5</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-800 mb-1">Conecta el Organelo con su Función</h3>
+            <p class="text-xs text-slate-600 mb-4">Haz clic en un organelo de la izquierda y luego en su función correcta a la derecha:</p>
+
+            <div class="grid grid-cols-2 gap-3" id="matchingGameGrid">
+              <div id="matchLeftCol" class="space-y-2"></div>
+              <div id="matchRightCol" class="space-y-2"></div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+            <span id="matchFeedback" class="text-xs font-semibold text-teal-700">Selecciona un elemento para comenzar</span>
+            <button onclick="initActivity2()" class="text-xs font-bold text-slate-500 hover:text-slate-800">↺ Reiniciar parejas</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 6: EVALÚATE (CUESTIONARIO DIGITAL DE 10 PREGUNTAS)            -->
+    <!-- ===================================================================== -->
+    <section id="tab-evalua" class="tab-section space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-indigo-100 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Módulo 5 • Evaluación del Aprendizaje</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Cuestionario Digital: La Célula (10 Preguntas)</h2>
+          </div>
+          <div class="w-full sm:w-auto">
+            <input id="studentQuizName" type="text" placeholder="Escribe tu nombre completo para el certificado..." class="w-full sm:w-72 px-4 py-2.5 rounded-xl border border-indigo-200 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Contenedor de las 10 Preguntas -->
+        <form id="quizForm" onsubmit="submitQuiz(event)" class="space-y-6">
+          <div id="quizQuestionsContainer" class="space-y-5"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200">
+            <button type="button" onclick="resetQuiz()" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+              ↺ Limpiar Respuestas
+            </button>
+            <button type="submit" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white font-extrabold text-sm sm:text-base shadow-lg">
+              ✅ Calificar Evaluación (10 Preguntas)
+            </button>
+          </div>
+        </form>
+
+        <!-- Resultado y Certificado de Evaluación -->
+        <div id="quizResultBox" class="hidden mt-8 rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-400 text-center space-y-4">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500 text-white text-3xl shadow-md">🏆</div>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">¡Evaluación Completada!</h3>
+          <p id="quizStudentDisplay" class="text-sm font-semibold text-teal-800"></p>
+          <div class="inline-block px-6 py-3 rounded-2xl bg-white border border-emerald-200 shadow-sm">
+            <span class="text-xs uppercase font-bold text-slate-500 block">Calificación Obtenida</span>
+            <span id="quizFinalScore" class="font-display text-4xl font-extrabold text-emerald-600">0 / 10</span>
+          </div>
+          <p id="quizPerformanceMsg" class="text-sm text-slate-700 max-w-xl mx-auto"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 7: FICHA PEDAGÓGICA Y GUÍA DE SUSTENTACIÓN                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-ficha" class="tab-section space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-sky-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Documento de Entrega y Sustentación</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">📋 Ficha Pedagógica del Recurso Educativo Digital</h2>
+          </div>
+          <button onclick="window.print()" class="no-print px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow flex items-center gap-2">
+            <span>🖨️</span> Imprimir Ficha
+          </button>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <tbody class="divide-y divide-slate-200">
+              <tr class="bg-slate-50">
+                <th class="p-4 font-bold text-slate-700 w-1/3">Nombre del Sitio Web</th>
+                <td class="p-4 font-semibold text-emerald-800">Ciencia Digital — Explora, experimenta y aprende</td>
+              </tr>
+              <tr>
+                <th class="p-4 font-bold text-slate-700">Modalidad y Autoría</th>
+                <td class="p-4 text-slate-800 font-semibold" id="fichaAuthorsCell">Trabajo individual — Autoría: Camila Andrea Sanchez Sarmiento</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <th class="p-4 font-bold text-slate-700">Enlace Público de Entrega</th>
+                <td class="p-4 text-sky-700 font-medium break-all" id="fichaPublicUrlCell">https://sites.google.com/view/ciencia-digital-camila (Editable en «Ajustar Datos»)</td>
+              </tr>
+              <tr>
+                <th class="p-4 font-bold text-slate-700">Área y Temática</th>
+                <td class="p-4 text-slate-700">Ciencias Naturales y Educación Ambiental — <em>La Célula: Unidad Fundamental de la Vida</em></td>
+              </tr>
+              <tr class="bg-slate-50">
+                <th class="p-4 font-bold text-slate-700">Población Objetivo</th>
+                <td class="p-4 text-slate-700">Estudiantes de Educación Básica Secundaria (Grados 6° y 7°, edades entre 11 y 13 años).</td>
+              </tr>
+              <tr>
+                <th class="p-4 font-bold text-slate-700">Objetivo General</th>
+                <td class="p-4 text-slate-700">Fortalecer la comprensión de la estructura y función celular mediante un entorno web interactivo que integra recursos multimedia propios, simulación de laboratorio, gamificación y evaluación formativa.</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <th class="p-4 font-bold text-slate-700">Objetivos Específicos</th>
+                <td class="p-4 text-slate-700">
+                  <ul class="list-disc pl-4 space-y-1">
+                    <li>Identificar los postulados de la teoría celular y diferenciar células procariotas de eucariotas mediante contenido interactivo e infografía original.</li>
+                    <li>Simular la observación microscópica y el fenómeno de ósmosis celular utilizando herramientas de laboratorio virtual.</li>
+                    <li>Evaluar los aprendizajes adquiridos mediante videojuegos educativos estilo Scratch, actividades interactivas y cuestionario digital de 10 preguntas.</li>
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th class="p-4 font-bold text-slate-700">Herramientas TIC Integradas</th>
+                <td class="p-4 text-slate-700">
+                  <ul class="list-disc pl-4 space-y-1">
+                    <li><strong>Arquitectura Web (Google Sites / HTML5):</strong> Sitio educativo interactivo responsivo con identidad visual propia.</li>
+                    <li><strong>Diseño Gráfico e Infografía (Canva / SVG):</strong> Esquemas vectoriales propios e infografía comparativa descargable.</li>
+                    <li><strong>Recurso Audiovisual:</strong> Video educativo narrado elaborado por Camila Andrea Sanchez Sarmiento con subtítulos sincronizados.</li>
+                    <li><strong>Laboratorio Virtual (Simulador propio + PhET):</strong> Microscopio óptico virtual, simulador de ósmosis y guía de trabajo.</li>
+                    <li><strong>Gamificación (Scratch + Wordwall / Educaplay):</strong> Videojuego educativo interactivo con puntuación + 2 actividades digitales.</li>
+                    <li><strong>Evaluación Digital (Cuestionario Interactivo):</strong> Prueba de 10 preguntas con calificación automática y retroalimentación.</li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Plan de Sustentación Individual de 15 Minutos -->
+        <div class="mt-6 bg-emerald-50 rounded-2xl p-5 border border-emerald-200">
+          <h3 class="font-display text-lg font-bold text-emerald-900 mb-1">⏱️ Plan de Sustentación Práctica Individual (15 Minutos)</h3>
+          <p class="text-xs text-emerald-800 mb-4">Expositora única: <strong class="heroAuthorName">Camila Andrea Sanchez Sarmiento</strong> — Distribución sugerida por bloques temáticos:</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="bg-white p-4 rounded-xl border border-emerald-100">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">Bloque 1 (Min 0:00 – 4:30)</span>
+              <h4 class="font-bold text-slate-800 mt-2 mb-1">Presentación e Infografía</h4>
+              <ul class="space-y-1 text-slate-700 text-xs">
+                <li>• Saludo, propósito pedagógico, población objetivo (6°–7°) y Ficha Pedagógica.</li>
+                <li>• Navegación por el módulo <em>Aprende</em>: explorador de organelos e infografía original.</li>
+              </ul>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-sky-100">
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold text-xs">Bloque 2 (Min 4:30 – 10:30)</span>
+              <h4 class="font-bold text-slate-800 mt-2 mb-1">Video y Laboratorio Virtual</h4>
+              <ul class="space-y-1 text-slate-700 text-xs">
+                <li>• Muestra del video educativo narrado en el módulo <em>Observa</em>.</li>
+                <li>• Demostración en vivo del Microscopio Virtual (enfoque y aumentos), simulador de Ósmosis y Guía de Trabajo.</li>
+              </ul>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-amber-100">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">Bloque 3 (Min 10:30 – 15:00)</span>
+              <h4 class="font-bold text-slate-800 mt-2 mb-1">Gamificación y Evaluación</h4>
+              <ul class="space-y-1 text-slate-700 text-xs">
+                <li>• Demostración del videojuego estilo Scratch y las 2 actividades interactivas (<em>Juega</em>).</li>
+                <li>• Presentación del cuestionario de 10 preguntas con retroalimentación y cierre reflexivo sobre el aporte TIC.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 py-6 px-4 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">🌱</span>
+        <span><strong class="text-white">Ciencia Digital</strong> — Trabajo Final Seminario de TIC Aplicadas a la Enseñanza de las Ciencias Naturales</span>
+      </div>
+      <div class="text-slate-400">
+        Elaborado por: <span id="footerAuthors" class="text-emerald-400 font-semibold">Camila Andrea Sanchez Sarmiento</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS DE INTERACTIVIDAD, SIMULADORES, VIDEOJUEGO Y EVALUACIÓN       -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. GESTIÓN DE TOASTS (SIN ALERTAS NATIVAS)
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-700 text-white border-emerald-400'
+        : type === 'warning'
+        ? 'bg-amber-600 text-white border-amber-300'
+        : 'bg-sky-700 text-white border-sky-400';
+
+      toast.className = `${colors} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 pointer-events-auto transition-all`;
+      toast.innerHTML = `<span>${type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. GESTIÓN DE AUTORÍA INDIVIDUAL (CAMILA ANDREA SANCHEZ SARMIENTO)
+    // -------------------------------------------------------------------------
+    function loadAuthors() {
+      const author = localStorage.getItem('cd_single_author') || 'Camila Andrea Sanchez Sarmiento';
+      const pubUrl = localStorage.getItem('cd_public_url') || 'https://sites.google.com/view/ciencia-digital-camila';
+      document.getElementById('displayAuthor1').textContent = author;
+      document.getElementById('infografiaAuthors').textContent = author;
+      document.getElementById('fichaAuthorsCell').textContent = `Trabajo individual — Autoría: ${author}`;
+      document.getElementById('fichaPublicUrlCell').textContent = pubUrl;
+      document.getElementById('footerAuthors').textContent = author;
+      document.querySelectorAll('.heroAuthorName').forEach(el => {
+        el.textContent = author;
+      });
+    }
+
+    function openAuthorsModal() {
+      document.getElementById('inputAuthor1').value = localStorage.getItem('cd_single_author') || 'Camila Andrea Sanchez Sarmiento';
+      document.getElementById('inputPublicUrl').value = localStorage.getItem('cd_public_url') || '';
+      const modal = document.getElementById('authorsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthorsModal() {
+      const modal = document.getElementById('authorsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveAuthors() {
+      const v1 = document.getElementById('inputAuthor1').value.trim() || 'Camila Andrea Sanchez Sarmiento';
+      const vUrl = document.getElementById('inputPublicUrl').value.trim() || 'https://sites.google.com/view/ciencia-digital-camila';
+      localStorage.setItem('cd_single_author', v1);
+      localStorage.setItem('cd_public_url', vUrl);
+      loadAuthors();
+      closeAuthorsModal();
+      showToast('Datos del autor actualizados correctamente.');
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. NAVEGACIÓN POR PESTAÑAS
+    // -------------------------------------------------------------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm';
+        } else if (btn.dataset.tab === 'ficha') {
+          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition flex items-center gap-1.5';
+        } else {
+          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition flex items-center gap-1.5';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabId === 'experimenta') {
+        setTimeout(updateMicroscope, 50);
+      }
+      if (tabId === 'observa') {
+        setTimeout(() => drawVideoFrame(videoCurrentTime), 50);
+      }
+      if (tabId === 'juega') {
+        setTimeout(drawScratchIdle, 50);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. MÓDULO APRENDE: EXPLORADOR INTERACTIVO DE ORGANELOS
+    // -------------------------------------------------------------------------
+    const organellesData = {
+      nucleo: {
+        name: 'Núcleo Celular',
+        badge: 'Presente en ambas (Eucariotas)',
+        icon: '🧠',
+        types: ['animal', 'vegetal'],
+        desc: 'Centro de control de la célula. Contiene el ADN organizado en cromosomas y regula la reproducción celular y la síntesis de proteínas.',
+        analogy: 'Es como la alcaldía o dirección de un colegio, donde se guardan los archivos principales y se coordinan todas las tareas.'
+      },
+      mitocondria: {
+        name: 'Mitocondria',
+        badge: 'Presente en ambas',
+        icon: '⚡',
+        types: ['animal', 'vegetal'],
+        desc: 'Realiza la respiración celular, transformando los nutrientes (glucosa) y el oxígeno en energía utilizable en forma de moléculas de ATP.',
+        analogy: 'Es la central eléctrica que suministra energía a toda la ciudad celular.'
+      },
+      membrana: {
+        name: 'Membrana Plasmática',
+        badge: 'Presente en ambas',
+        icon: '🛡️',
+        types: ['animal', 'vegetal'],
+        desc: 'Capa delgada y flexible que rodea la célula. Posee permeabilidad selectiva para controlar qué sustancias entran y salen.',
+        analogy: 'Funciona como los guardias de seguridad en la puerta principal, permitiendo el paso solo a quienes tienen autorización.'
+      },
+      ribosomas: {
+        name: 'Ribosomas',
+        badge: 'Presente en todas las células',
+        icon: '🏭',
+        types: ['animal', 'vegetal'],
+        desc: 'Pequeñas estructuras encargadas de leer la información genética (ARN) para fabricar las proteínas necesarias para reparar y construir tejidos.',
+        analogy: 'Son las fábricas ensambladoras que construyen los ladrillos de la célula.'
+      },
+      cloroplasto: {
+        name: 'Cloroplastos',
+        badge: 'Exclusivo Célula Vegetal',
+        icon: '🌿',
+        types: ['vegetal'],
+        desc: 'Contienen clorofila (pigmento verde) y capturan la energía de la luz solar para realizar la fotosíntesis, produciendo glucosa y oxígeno.',
+        analogy: 'Son paneles solares biológicos que convierten la luz del sol en alimento.'
+      },
+      pared: {
+        name: 'Pared Celular',
+        badge: 'Exclusivo Célula Vegetal',
+        icon: '🧱',
+        types: ['vegetal'],
+        desc: 'Cubierta externa rígida compuesta principalmente de celulosa. Brinda soporte mecánico, protección y forma geométrica definida a las plantas.',
+        analogy: 'Es como las paredes y vigas de un edificio que le permiten mantenerse erguido.'
+      },
+      vacuola: {
+        name: 'Gran Vacuola Central',
+        badge: 'Muy grande en Célula Vegetal',
+        icon: '💧',
+        types: ['vegetal'],
+        desc: 'Saco membranoso que almacena agua, sales minerales y sustancias de reserva, manteniendo la presión de turgencia de la planta.',
+        analogy: 'Es el tanque de almacenamiento de agua de la vivienda celular.'
+      },
+      lisosoma: {
+        name: 'Lisosomas y Centriolos',
+        badge: 'Característico Célula Animal',
+        icon: '♻️',
+        types: ['animal'],
+        desc: 'Los lisosomas digieren desechos y organelos envejecidos mediante enzimas, mientras los centriolos organizan la división celular.',
+        analogy: 'Los lisosomas son la planta de reciclaje y limpieza de la célula.'
+      }
+    };
+
+    let currentCellModel = 'animal';
+    let currentOrganelle = 'nucleo';
+
+    function selectCellModel(model) {
+      currentCellModel = model;
+      const btnA = document.getElementById('btnCellAnimal');
+      const btnV = document.getElementById('btnCellVegetal');
+      if (model === 'animal') {
+        btnA.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 text-white transition';
+        btnV.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-emerald-700 transition';
+        if (!organellesData[currentOrganelle].types.includes('animal')) currentOrganelle = 'nucleo';
+      } else {
+        btnV.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white transition';
+        btnA.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-sky-700 transition';
+        if (!organellesData[currentOrganelle].types.includes('vegetal')) currentOrganelle = 'cloroplasto';
+      }
+      renderOrganelleUI();
+    }
+
+    function selectOrganelle(key) {
+      currentOrganelle = key;
+      renderOrganelleUI();
+    }
+
+    function renderOrganelleUI() {
+      const btnContainer = document.getElementById('organelleButtons');
+      btnContainer.innerHTML = '';
+      Object.entries(organellesData).forEach(([key, item]) => {
+        if (!item.types.includes(currentCellModel)) return;
+        const active = key === currentOrganelle;
+        const btn = document.createElement('button');
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-emerald-400';
+        btn.textContent = `${item.icon} ${item.name}`;
+        btn.onclick = () => selectOrganelle(key);
+        btnContainer.appendChild(btn);
+      });
+
+      const info = organellesData[currentOrganelle];
+      document.getElementById('orgBadge').textContent = info.badge;
+      document.getElementById('orgIcon').textContent = info.icon;
+      document.getElementById('orgTitle').textContent = info.name;
+      document.getElementById('orgDesc').textContent = info.desc;
+      document.getElementById('orgAnalogy').textContent = info.analogy;
+
+      const diag = document.getElementById('cellDiagramContainer');
+      if (currentCellModel === 'animal') {
+        diag.innerHTML = `
+          <svg viewBox="0 0 320 240" class="w-full h-auto">
+            <path d="M50,120 C40,60 110,25 170,30 C230,35 280,75 275,130 C270,185 215,215 150,210 C85,205 60,180 50,120 Z"
+              fill="#E0F2FE" stroke="${currentOrganelle === 'membrana' ? '#DC2626' : '#0284C7'}" stroke-width="${currentOrganelle === 'membrana' ? '7' : '4'}" class="cursor-pointer" onclick="selectOrganelle('membrana')"/>
+            <circle cx="155" cy="118" r="36" fill="${currentOrganelle === 'nucleo' ? '#F59E0B' : '#0369A1'}" stroke="#BAE6FD" stroke-width="3" class="cursor-pointer" onclick="selectOrganelle('nucleo')"/>
+            <circle cx="155" cy="118" r="13" fill="#F0F9FF" class="pointer-events-none"/>
+            <g transform="translate(95,85) rotate(-20)" class="cursor-pointer" onclick="selectOrganelle('mitocondria')">
+              <rect x="-18" y="-9" width="36" height="18" rx="9" fill="${currentOrganelle === 'mitocondria' ? '#DC2626' : '#F97316'}"/>
+            </g>
+            <g transform="translate(215,148) rotate(25)" class="cursor-pointer" onclick="selectOrganelle('mitocondria')">
+              <rect x="-18" y="-9" width="36" height="18" rx="9" fill="${currentOrganelle === 'mitocondria' ? '#DC2626' : '#F97316'}"/>
+            </g>
+            <circle cx="210" cy="85" r="13" fill="${currentOrganelle === 'lisosoma' ? '#DC2626' : '#A855F7'}" class="cursor-pointer" onclick="selectOrganelle('lisosoma')"/>
+            <circle cx="110" cy="155" r="5" fill="${currentOrganelle === 'ribosomas' ? '#DC2626' : '#0F172A'}" class="cursor-pointer" onclick="selectOrganelle('ribosomas')"/>
+            <circle cx="185" cy="175" r="5" fill="${currentOrganelle === 'ribosomas' ? '#DC2626' : '#0F172A'}" class="cursor-pointer" onclick="selectOrganelle('ribosomas')"/>
+            <text x="160" y="232" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369A1">Esquema Interactivo: Célula Eucariota Animal</text>
+          </svg>`;
+      } else {
+        diag.innerHTML = `
+          <svg viewBox="0 0 320 240" class="w-full h-auto">
+            <polygon points="65,25 255,25 285,120 255,210 65,210 35,120"
+              fill="#DCFCE7" stroke="${currentOrganelle === 'pared' ? '#DC2626' : '#15803D'}" stroke-width="${currentOrganelle === 'pared' ? '8' : '6'}" class="cursor-pointer" onclick="selectOrganelle('pared')"/>
+            <polygon points="73,34 247,34 274,120 247,201 73,201 46,120"
+              fill="#ECFDF5" stroke="${currentOrganelle === 'membrana' ? '#DC2626' : '#10B981'}" stroke-width="3" class="cursor-pointer" onclick="selectOrganelle('membrana')"/>
+            <!-- Gran Vacuola -->
+            <ellipse cx="185" cy="122" rx="52" ry="44" fill="${currentOrganelle === 'vacuola' ? '#0284C7' : '#BAE6FD'}" stroke="#38BDF8" stroke-width="2" class="cursor-pointer" onclick="selectOrganelle('vacuola')"/>
+            <!-- Núcleo desplazado -->
+            <circle cx="96" cy="95" r="24" fill="${currentOrganelle === 'nucleo' ? '#F59E0B' : '#0369A1'}" class="cursor-pointer" onclick="selectOrganelle('nucleo')"/>
+            <!-- Cloroplastos -->
+            <ellipse cx="105" cy="155" rx="20" ry="11" fill="${currentOrganelle === 'cloroplasto' ? '#DC2626' : '#16A34A'}" class="cursor-pointer" onclick="selectOrganelle('cloroplasto')"/>
+            <ellipse cx="165" cy="56" rx="20" ry="11" fill="${currentOrganelle === 'cloroplasto' ? '#DC2626' : '#16A34A'}" class="cursor-pointer" onclick="selectOrganelle('cloroplasto')"/>
+            <!-- Mitocondria -->
+            <rect x="210" y="168" width="30" height="14" rx="7" fill="${currentOrganelle === 'mitocondria' ? '#DC2626' : '#F97316'}" class="cursor-pointer" onclick="selectOrganelle('mitocondria')"/>
+            <circle cx="132" cy="65" r="4" fill="#0F172A" class="cursor-pointer" onclick="selectOrganelle('ribosomas')"/>
+            <text x="160" y="232" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803D">Esquema Interactivo: Célula Eucariota Vegetal</text>
+          </svg>`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. MÓDULO OBSERVA: VIDEO EDUCATIVO NARRADO Y SINCRONIZADO
+    // -------------------------------------------------------------------------
+    const videoChapters = [
+      {
+        start: 0, end: 15,
+        title: '1. ¿Qué es la Célula?',
+        bg: '#064e3b',
+        accent: '#34d399',
+        subtitle: 'Hola estudiantes. Bienvenidos a Ciencia Digital. Hoy exploraremos la célula, la unidad más pequeña capaz de realizar todas las funciones de la vida.'
+      },
+      {
+        start: 15, end: 30,
+        title: '2. Procariotas vs Eucariotas',
+        bg: '#0c4a6e',
+        accent: '#38bdf8',
+        subtitle: 'Existen dos grandes tipos: las células procariotas, como las bacterias que no tienen núcleo, y las eucariotas, cuyo ADN está protegido dentro de un núcleo.'
+      },
+      {
+        start: 30, end: 45,
+        title: '3. Organelos y Energía',
+        bg: '#134e4a',
+        accent: '#fbbf24',
+        subtitle: 'En el citoplasma trabajan organelos especializados: las mitocondrias producen energía y los ribosomas fabrican proteínas esenciales.'
+      },
+      {
+        start: 45, end: 60,
+        title: '4. Diferencia Vegetal y Animal',
+        bg: '#14532d',
+        accent: '#a3e635',
+        subtitle: 'Finalmente, las células vegetales poseen pared celular rígida y cloroplastos para realizar la fotosíntesis. ¡Ahora pasa al laboratorio virtual!'
+      }
+    ];
+
+    let videoPlaying = false;
+    let videoCurrentTime = 0;
+    let videoTimer = null;
+    let lastSpokenChapter = -1;
+
+    function renderVideoChaptersList() {
+      const container = document.getElementById('videoChaptersList');
+      container.innerHTML = '';
+      videoChapters.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-3 rounded-2xl bg-white hover:bg-sky-50 border border-slate-200 transition flex items-center justify-between';
+        btn.innerHTML = `
+          <div>
+            <p class="text-xs font-bold text-slate-800">${ch.title}</p>
+            <p class="text-[11px] text-slate-500 line-clamp-1">${ch.subtitle}</p>
+          </div>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700">00:${ch.start.toString().padStart(2, '0')}</span>
+        `;
+        btn.onclick = () => {
+          videoCurrentTime = ch.start;
+          lastSpokenChapter = -1;
+          updateVideoUI();
+          if (videoPlaying) speakChapter(idx);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function speakChapter(idx) {
+      if (!document.getElementById('voiceNarrationToggle').checked) return;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(videoChapters[idx].subtitle);
+        utter.lang = 'es-ES';
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function toggleEducationalVideo() {
+      videoPlaying = !videoPlaying;
+      const btn = document.getElementById('btnPlayVideo');
+      if (videoPlaying) {
+        btn.innerHTML = '<span>⏸</span> Pausar Clase';
+        videoTimer = setInterval(() => {
+          videoCurrentTime += 0.25;
+          if (videoCurrentTime >= 60) {
+            videoCurrentTime = 0;
+            stopEducationalVideo();
+            showToast('Clase audiovisual finalizada. ¡Continúa al Laboratorio Virtual!');
+            return;
+          }
+          updateVideoUI();
+        }, 250);
+      } else {
+        stopEducationalVideo();
+      }
+    }
+
+    function stopEducationalVideo() {
+      videoPlaying = false;
+      clearInterval(videoTimer);
+      document.getElementById('btnPlayVideo').innerHTML = '<span>▶</span> Reproducir Clase';
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function restartEducationalVideo() {
+      stopEducationalVideo();
+      videoCurrentTime = 0;
+      lastSpokenChapter = -1;
+      updateVideoUI();
+    }
+
+    function seekVideo(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      videoCurrentTime = ratio * 60;
+      lastSpokenChapter = -1;
+      updateVideoUI();
+    }
+
+    function updateVideoUI() {
+      const pct = (videoCurrentTime / 60) * 100;
+      document.getElementById('videoProgressBar').style.width = `${pct}%`;
+      const secs = Math.floor(videoCurrentTime).toString().padStart(2, '0');
+      document.getElementById('videoTimeLabel').textContent = `00:${secs} / 01:00`;
+
+      const chIdx = videoChapters.findIndex(c => videoCurrentTime >= c.start && videoCurrentTime < c.end);
+      const chapter = videoChapters[chIdx >= 0 ? chIdx : 0];
+      document.getElementById('videoSubtitle').textContent = chapter.subtitle;
+
+      if (videoPlaying && chIdx !== -1 && chIdx !== lastSpokenChapter) {
+        lastSpokenChapter = chIdx;
+        speakChapter(chIdx);
+      }
+      drawVideoFrame(videoCurrentTime);
+    }
+
+    function drawVideoFrame(t) {
+      const canvas = document.getElementById('videoCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 640;
+      canvas.height = rect.height || 360;
+      const ctx = canvas.getContext('2d');
+
+      const chIdx = videoChapters.findIndex(c => t >= c.start && t < c.end);
+      const ch = videoChapters[chIdx >= 0 ? chIdx : 0];
+
+      // Fondo degradado dinámico
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, ch.bg);
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Partículas flotantes animadas
+      for (let i = 0; i < 14; i++) {
+        const px = ((i * 73 + t * 18) % canvas.width);
+        const py = ((i * 47 + Math.sin(t + i) * 20 + canvas.height) % canvas.height);
+        ctx.beginPath();
+        ctx.arc(px, py, 3 + (i % 4), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fill();
+      }
+
+      // Título superior del capítulo
+      ctx.fillStyle = ch.accent;
+      ctx.font = 'bold 16px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`CIENCIA DIGITAL • ${ch.title.toUpperCase()}`, canvas.width / 2, 36);
+
+      // Ilustración central animada según capítulo
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 - 12;
+      const pulse = Math.sin(t * 3) * 5;
+
+      if (chIdx === 0) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 85 + pulse, 55 - pulse * 0.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#34d399';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.fillStyle = '#0284c7';
+        ctx.fill();
+      } else if (chIdx === 1) {
+        // Procariota izquierda vs Eucariota derecha
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.3)';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(cx - 140, cy - 30, 90, 50, 25);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px Inter';
+        ctx.fillText('Procariota (Sin núcleo)', cx - 95, cy + 40);
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.3)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(cx + 85, cy - 5, 42 + pulse * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + 85, cy - 5, 15, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillText('Eucariota (Con núcleo)', cx + 85, cy + 52);
+      } else if (chIdx === 2) {
+        // Mitocondria energética
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(Math.sin(t) * 0.15);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.roundRect(-65, -30, 130, 60, 30);
+        ctx.fill();
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-45, 0);
+        ctx.lineTo(-22, -14);
+        ctx.lineTo(0, 14);
+        ctx.lineTo(22, -14);
+        ctx.lineTo(45, 0);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 13px Inter';
+        ctx.fillText('⚡ Producción de Energía (ATP)', cx, cy + 54);
+      } else {
+        // Célula vegetal poligonal
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(cx - 75, cy - 48, 150, 96);
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.ellipse(cx - 35, cy - 15, 18, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 35, cy + 15, 18, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#bbf7d0';
+        ctx.font = 'bold 13px Inter';
+        ctx.fillText('🌿 Pared Celular + Cloroplastos', cx, cy + 68);
+      }
+    }
+
+    function loadExternalVideo() {
+      const url = document.getElementById('externalVideoUrl').value.trim();
+      const box = document.getElementById('externalVideoContainer');
+      if (!url) {
+        showToast('Pega primero un enlace válido de YouTube o Google Drive.', 'warning');
+        return;
+      }
+      let embedUrl = url;
+      if (url.includes('youtube.com/watch?v=')) {
+        const id = url.split('v=')[1].split('&')[0];
+        embedUrl = `https://www.youtube.com/embed/${id}`;
+      } else if (url.includes('youtu.be/')) {
+        const id = url.split('youtu.be/')[1].split('?')[0];
+        embedUrl = `https://www.youtube.com/embed/${id}`;
+      }
+      box.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full" allowfullscreen></iframe>`;
+      box.classList.remove('hidden');
+      showToast('Video externo incrustado correctamente.');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. MÓDULO EXPERIMENTA: MICROSCOPIO VIRTUAL Y SIMULADOR DE ÓSMOSIS
+    // -------------------------------------------------------------------------
+    let currentSpecimen = 'cebolla';
+    let currentMag = 10;
+
+    const specimenNotes = {
+      cebolla: '<strong>Epidermis de Cebolla (Allium cepa):</strong> Se distinguen células poliédricas alargadas delimitadas por una pared celular rígida de celulosa y núcleos teñidos con azul de metileno.',
+      epitelial: '<strong>Mucosa Bucal Humana:</strong> Células animales de contorno irregular y flexible, sin pared celular, con un núcleo central bien definido.',
+      elodea: '<strong>Hoja de Elodea (Planta acuática):</strong> Se observan numerosos cloroplastos verdes distribuidos alrededor de la gran vacuola central.',
+      bacteria: '<strong>Yogur / Lactobacillus (Procariota):</strong> Microorganismos unicelulares muy pequeños con forma de bastón (bacilos) que carecen de núcleo celular.'
+    };
+
+    function switchLabMode(mode) {
+      document.getElementById('lab-microscope').classList.toggle('hidden', mode !== 'microscope');
+      document.getElementById('lab-osmosis').classList.toggle('hidden', mode !== 'osmosis');
+      document.getElementById('btnLabMicroscope').className = mode === 'microscope'
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-sm transition'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-teal-700 transition';
+      document.getElementById('btnLabOsmosis').className = mode === 'osmosis'
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-sm transition'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-teal-700 transition';
+      if (mode === 'microscope') updateMicroscope();
+    }
+
+    function setSpecimen(spec) {
+      currentSpecimen = spec;
+      document.querySelectorAll('.spec-btn').forEach(b => {
+        b.className = 'spec-btn p-3 rounded-xl border border-slate-200 bg-white text-left text-xs font-bold text-slate-700 hover:border-teal-400';
+      });
+      document.getElementById(`spec-${spec}`).className = 'spec-btn p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-left text-xs font-bold text-teal-900';
+      document.getElementById('specimenObservationNote').innerHTML = specimenNotes[spec];
+      updateMicroscope();
+    }
+
+    function setMagnification(mag) {
+      currentMag = mag;
+      document.querySelectorAll('.mag-btn').forEach(b => {
+        b.className = 'mag-btn py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs';
+      });
+      document.getElementById(`mag-${mag}`).className = 'mag-btn py-2 rounded-xl bg-teal-600 text-white font-bold text-xs';
+      document.getElementById('totalMagDisplay').textContent = `${mag}x = ${mag * 10}x`;
+      updateMicroscope();
+    }
+
+    function updateMicroscope() {
+      const canvas = document.getElementById('microscopeCanvas');
+      if (!canvas) return;
+      const size = canvas.parentElement.clientWidth || 300;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const focusVal = parseInt(document.getElementById('focusSlider').value, 10);
+      const lightVal = parseInt(document.getElementById('lightSlider').value, 10);
+      const blurAmount = Math.abs(focusVal - 50) * 0.16;
+      const clarity = Math.max(0, 100 - Math.abs(focusVal - 50) * 2);
+
+      document.getElementById('focusQualityLabel').textContent = clarity > 85
+        ? `Enfoque Óptimo (${clarity}%)`
+        : `Desenfocado (${clarity}%)`;
+      document.getElementById('lightLevelLabel').textContent = `${lightVal}%`;
+
+      ctx.save();
+      ctx.filter = `blur(${blurAmount}px) brightness(${lightVal}%)`;
+
+      // Fondo iluminado del portaobjetos
+      ctx.fillStyle = currentSpecimen === 'epitelial' ? '#e0f2fe' : '#ecfdf5';
+      ctx.fillRect(0, 0, size, size);
+
+      const scale = currentMag === 4 ? 0.6 : currentMag === 10 ? 1 : currentMag === 40 ? 1.65 : 2.4;
+      ctx.translate(size / 2, size / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-size / 2, -size / 2);
+
+      if (currentSpecimen === 'cebolla') {
+        document.getElementById('specimenTitleDisplay').textContent = 'Epidermis de Cebolla (Allium cepa)';
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 2.5;
+        for (let row = -1; row < 5; row++) {
+          for (let col = -1; col < 4; col++) {
+            const x = col * 85 + (row % 2) * 35;
+            const y = row * 52;
+            ctx.fillStyle = 'rgba(167, 243, 208, 0.35)';
+            ctx.fillRect(x, y, 85, 52);
+            ctx.strokeRect(x, y, 85, 52);
+            // Núcleo teñido
+            ctx.beginPath();
+            ctx.arc(x + 42, y + 26, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fill();
+          }
+        }
+      } else if (currentSpecimen === 'epitelial') {
+        document.getElementById('specimenTitleDisplay').textContent = 'Células de Mucosa Bucal Humana';
+        const coords = [[80, 90], [195, 110], [130, 200], [215, 215], [70, 220]];
+        coords.forEach(([cx, cy]) => {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 42, 30, 0.4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
+          ctx.fill();
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + 3, cy - 2, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fill();
+        });
+      } else if (currentSpecimen === 'elodea') {
+        document.getElementById('specimenTitleDisplay').textContent = 'Hoja de Elodea (Cloroplastos)';
+        ctx.strokeStyle = '#166534';
+        ctx.lineWidth = 3;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 3; c++) {
+            const x = c * 100 + 10;
+            const y = r * 72 + 10;
+            ctx.strokeRect(x, y, 96, 68);
+            // Cloroplastos verdes
+            for (let k = 0; k < 10; k++) {
+              const angle = (k / 10) * Math.PI * 2;
+              const bx = x + 48 + Math.cos(angle) * 32;
+              const by = y + 34 + Math.sin(angle) * 20;
+              ctx.beginPath();
+              ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#16a34a';
+              ctx.fill();
+            }
+          }
+        }
+      } else {
+        document.getElementById('specimenTitleDisplay').textContent = 'Lactobacillus (Célula Procariota)';
+        ctx.fillStyle = '#7c3aed';
+        for (let i = 0; i < 28; i++) {
+          const bx = (i * 53) % 270 + 15;
+          const by = (i * 79) % 270 + 15;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(i * 0.7);
+          ctx.beginPath();
+          ctx.roundRect(-9, -3, 18, 6, 3);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    function setOsmosisState(state) {
+      document.querySelectorAll('.osm-btn').forEach(b => {
+        b.className = 'osm-btn w-full p-3.5 rounded-2xl border border-slate-200 bg-white text-left hover:border-sky-400 transition';
+      });
+      const activeBtn = document.getElementById(`osm-${state}`);
+      activeBtn.className = 'osm-btn w-full p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left transition';
+
+      const animalEl = document.getElementById('animalOsmosisVisual');
+      const vegetalEl = document.getElementById('vegetalOsmosisVisual');
+
+      if (state === 'hypotonic') {
+        animalEl.style.transform = 'scale(1.32)';
+        document.getElementById('animalOsmosisStatus').textContent = '¡Hinchada!';
+        document.getElementById('animalOsmosisDesc').textContent = 'Entra mucha agua: la célula se hincha y puede estallar (citólisis).';
+
+        vegetalEl.style.transform = 'scale(1.18)';
+        document.getElementById('vegetalOsmosisStatus').textContent = 'Turgente';
+        document.getElementById('vegetalOsmosisDesc').textContent = 'La vacuola se llena de agua y la pared celular evita que estalle.';
+      } else if (state === 'isotonic') {
+        animalEl.style.transform = 'scale(1)';
+        document.getElementById('animalOsmosisStatus').textContent = 'Normal';
+        document.getElementById('animalOsmosisDesc').textContent = 'Entra y sale la misma cantidad de agua (equilibrio dinámico).';
+
+        vegetalEl.style.transform = 'scale(1)';
+        document.getElementById('vegetalOsmosisStatus').textContent = 'Flácida';
+        document.getElementById('vegetalOsmosisDesc').textContent = 'Equilibrio hídrico sin presión interna adicional.';
+      } else {
+        animalEl.style.transform = 'scale(0.68)';
+        document.getElementById('animalOsmosisStatus').textContent = 'Crenada';
+        document.getElementById('animalOsmosisDesc').textContent = 'Pierde agua rápidamente y se arruga (crenación).';
+
+        vegetalEl.style.transform = 'scale(0.65)';
+        document.getElementById('vegetalOsmosisStatus').textContent = 'Plasmólisis';
+        document.getElementById('vegetalOsmosisDesc').textContent = 'La membrana se despega de la pared celular por pérdida de agua.';
+      }
+    }
+
+    function saveLabGuide() {
+      const q1 = document.getElementById('labQ1').value.trim();
+      const q2 = document.getElementById('labQ2').value.trim();
+      const q3 = document.getElementById('labQ3').value.trim();
+      if (!q1 && !q2 && !q3) {
+        showToast('Escribe al menos una observación antes de guardar la guía.', 'warning');
+        return;
+      }
+      localStorage.setItem('cd_lab_guide', JSON.stringify({ q1, q2, q3 }));
+      showToast('Respuestas de la Guía de Laboratorio guardadas exitosamente.');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. MÓDULO JUEGA: VIDEOJUEGO ESTILO SCRATCH + 2 ACTIVIDADES INTERACTIVAS
+    // -------------------------------------------------------------------------
+    let scratchInterval = null;
+    let scratchScore = 0;
+    let scratchLives = 3;
+    let shipX = 0.5;
+    let fallingItems = [];
+    let scratchPausedForQuiz = false;
+
+    const scratchTriviaBank = [
+      {
+        q: '¿Qué organelo realiza la fotosíntesis en las plantas?',
+        opts: ['Mitocondria', 'Cloroplasto', 'Ribosoma', 'Lisosoma'],
+        ans: 1
+      },
+      {
+        q: '¿Cuál es el organelo encargado de producir energía (ATP)?',
+        opts: ['Mitocondria', 'Vacuola', 'Pared celular', 'Centriolo'],
+        ans: 0
+      },
+      {
+        q: '¿Dónde se almacena el ADN en una célula eucariota?',
+        opts: ['En el citoplasma libre', 'En el núcleo celular', 'En la pared celular', 'En el flagelo'],
+        ans: 1
+      },
+      {
+        q: '¿Qué estructura rígida protege externamente a la célula vegetal?',
+        opts: ['Pared celular', 'Centriolo', 'Cilio', 'Capsula viral'],
+        ans: 0
+      }
+    ];
+
+    function startScratchGame() {
+      stopScratchGame();
+      scratchScore = 0;
+      scratchLives = 3;
+      shipX = 0.5;
+      fallingItems = [];
+      scratchPausedForQuiz = false;
+      document.getElementById('scratchQuizOverlay').classList.add('hidden');
+      updateScratchHUD();
+
+      scratchInterval = setInterval(() => {
+        if (scratchPausedForQuiz) return;
+        if (Math.random() < 0.045) {
+          const isVirus = Math.random() < 0.28;
+          const icons = ['🧬', '⚡', '🌿', '💧'];
+          fallingItems.push({
+            x: 0.1 + Math.random() * 0.8,
+            y: 0,
+            speed: 0.011 + Math.random() * 0.006,
+            isVirus,
+            icon: isVirus ? '👾' : icons[Math.floor(Math.random() * icons.length)]
+          });
+        }
+        updateScratchPhysics();
+      }, 30);
+    }
+
+    function stopScratchGame() {
+      clearInterval(scratchInterval);
+      scratchInterval = null;
+      drawScratchIdle();
+    }
+
+    function moveScratchShip(dir) {
+      shipX = Math.max(0.08, Math.min(0.92, shipX + dir * 0.08));
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (document.getElementById('tab-juega').classList.contains('active') && !scratchPausedForQuiz) {
+        if (e.key === 'ArrowLeft') moveScratchShip(-1);
+        if (e.key === 'ArrowRight') moveScratchShip(1);
+      }
+    });
+
+    function updateScratchHUD() {
+      document.getElementById('scratchScore').textContent = scratchScore;
+      document.getElementById('scratchLives').textContent = '❤️'.repeat(Math.max(0, scratchLives)) || '💀';
+    }
+
+    function updateScratchPhysics() {
+      const canvas = document.getElementById('scratchCanvas');
+      if (!canvas) return;
+      const w = canvas.parentElement.clientWidth || 600;
+      const h = 300;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Dibujar nanocápsula
+      const sx = shipX * w;
+      const sy = h - 34;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.roundRect(sx - 26, sy - 14, 52, 28, 14);
+      ctx.fill();
+      ctx.font = '22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🚀', sx, sy + 7);
+
+      // Actualizar elementos que caen
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const it = fallingItems[i];
+        it.y += it.speed;
+        const ix = it.x * w;
+        const iy = it.y * h;
+
+        ctx.font = '26px sans-serif';
+        ctx.fillText(it.icon, ix, iy);
+
+        // Colisión con nave
+        if (Math.abs(ix - sx) < 34 && Math.abs(iy - sy) < 26) {
+          fallingItems.splice(i, 1);
+          if (it.isVirus) {
+            scratchLives--;
+            updateScratchHUD();
+            showToast('¡Cuidado! Esquiva los virus mutantes.', 'warning');
+            if (scratchLives <= 0) {
+              stopScratchGame();
+              showToast(`Fin de la partida. Puntuación final: ${scratchScore} pts.`);
+            }
+          } else {
+            triggerScratchTrivia();
+          }
+          continue;
+        }
+
+        if (it.y > 1.05) fallingItems.splice(i, 1);
+      }
+    }
+
+    function triggerScratchTrivia() {
+      scratchPausedForQuiz = true;
+      const item = scratchTriviaBank[Math.floor(Math.random() * scratchTriviaBank.length)];
+      const overlay = document.getElementById('scratchQuizOverlay');
+      document.getElementById('scratchQuestionText').textContent = item.q;
+      document.getElementById('scratchFeedbackText').textContent = '';
+
+      const grid = document.getElementById('scratchOptionsGrid');
+      grid.innerHTML = '';
+      item.opts.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'px-3 py-2.5 rounded-xl bg-white/15 hover:bg-emerald-500 hover:text-slate-950 font-semibold text-xs sm:text-sm transition border border-white/20';
+        b.textContent = opt;
+        b.onclick = () => {
+          if (idx === item.ans) {
+            scratchScore += 20;
+            updateScratchHUD();
+            document.getElementById('scratchFeedbackText').textContent = '✅ ¡Correcto! +20 puntos.';
+          } else {
+            document.getElementById('scratchFeedbackText').textContent = `❌ Incorrecto. Respuesta: ${item.opts[item.ans]}`;
+          }
+          setTimeout(() => {
+            overlay.classList.add('hidden');
+            scratchPausedForQuiz = false;
+          }, 1100);
+        };
+        grid.appendChild(b);
+      });
+      overlay.classList.remove('hidden');
+    }
+
+    function drawScratchIdle() {
+      const canvas = document.getElementById('scratchCanvas');
+      if (!canvas) return;
+      const w = canvas.parentElement.clientWidth || 600;
+      const h = 300;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 18px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🚀 Misión Celular: Rescate de Organelos', w / 2, h / 2 - 12);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '13px Inter, sans-serif';
+      ctx.fillText('Presiona "🚩 Iniciar Juego" en la barra superior amarilla para comenzar', w / 2, h / 2 + 16);
+    }
+
+    function openScratchExternal() {
+      const url = document.getElementById('scratchProjectUrl').value.trim();
+      if (!url) {
+        showToast('Ingresa el enlace de tu proyecto en Scratch.mit.edu para abrirlo.', 'warning');
+        return;
+      }
+      window.open(url, '_blank', 'noopener');
+    }
+
+    // ACTIVIDAD INTERACTIVA 1: Clasificador (Estilo Wordwall)
+    const classificationItems = [
+      { id: 'c1', label: 'Cloroplastos', answer: 'vegetal' },
+      { id: 'c2', label: 'Centriolos', answer: 'animal' },
+      { id: 'c3', label: 'Mitocondrias', answer: 'ambas' },
+      { id: 'c4', label: 'Pared celular de celulosa', answer: 'vegetal' },
+      { id: 'c5', label: 'Núcleo con ADN', answer: 'ambas' },
+      { id: 'c6', label: 'Lisosomas digestivos', answer: 'animal' }
+    ];
+
+    function initActivity1() {
+      const container = document.getElementById('wordwallList');
+      container.innerHTML = '';
+      classificationItems.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200';
+        row.innerHTML = `
+          <span class="text-xs font-bold text-slate-800">${item.label}</span>
+          <select id="sel-${item.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold outline-none">
+            <option value="">Seleccionar...</option>
+            <option value="animal">🐾 Célula Animal</option>
+            <option value="vegetal">🌿 Célula Vegetal</option>
+            <option value="ambas">🤝 Ambas Células</option>
+          </select>
+        `;
+        container.appendChild(row);
+      });
+      document.getElementById('act1ScoreBadge').textContent = 'Aciertos: 0 / 6';
+    }
+
+    function checkActivity1() {
+      let hits = 0;
+      classificationItems.forEach(item => {
+        const sel = document.getElementById(`sel-${item.id}`);
+        if (sel.value === item.answer) {
+          hits++;
+          sel.className = 'px-2.5 py-1.5 rounded-lg border-2 border-emerald-500 text-xs bg-emerald-50 font-bold text-emerald-800';
+        } else {
+          sel.className = 'px-2.5 py-1.5 rounded-lg border-2 border-rose-400 text-xs bg-rose-50 font-bold text-rose-800';
+        }
+      });
+      document.getElementById('act1ScoreBadge').textContent = `Aciertos: ${hits} / ${classificationItems.length}`;
+      showToast(`Clasificación verificada: ${hits} de ${classificationItems.length} aciertos.`);
+    }
+
+    function resetActivity1() {
+      initActivity1();
+    }
+
+    // ACTIVIDAD INTERACTIVA 2: Emparejamiento (Estilo Educaplay)
+    const matchingPairs = [
+      { id: 'm1', left: '🧠 Núcleo', right: 'Controla la célula y guarda el ADN' },
+      { id: 'm2', left: '⚡ Mitocondria', right: 'Produce energía (ATP) mediante respiración' },
+      { id: 'm3', left: '🌿 Cloroplasto', right: 'Realiza la fotosíntesis con luz solar' },
+      { id: 'm4', left: '🏭 Ribosoma', right: 'Sintetiza o fabrica proteínas' },
+      { id: 'm5', left: '🛡️ Membrana', right: 'Regula el paso de sustancias' }
+    ];
+
+    let selectedLeft = null;
+    let matchedCount = 0;
+
+    function initActivity2() {
+      selectedLeft = null;
+      matchedCount = 0;
+      document.getElementById('act2ScoreBadge').textContent = 'Parejas: 0 / 5';
+      document.getElementById('matchFeedback').textContent = 'Selecciona un organelo a la izquierda';
+
+      const leftCol = document.getElementById('matchLeftCol');
+      const rightCol = document.getElementById('matchRightCol');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      const shuffledRight = [...matchingPairs].sort(() => Math.random() - 0.5);
+
+      matchingPairs.forEach(p => {
+        const b = document.createElement('button');
+        b.id = `ml-${p.id}`;
+        b.className = 'w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-emerald-500 text-left text-xs font-bold text-slate-800 transition';
+        b.textContent = p.left;
+        b.onclick = () => {
+          if (b.disabled) return;
+          document.querySelectorAll('#matchLeftCol button').forEach(x => {
+            if (!x.disabled) x.className = 'w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left text-xs font-bold text-slate-800';
+          });
+          selectedLeft = p.id;
+          b.className = 'w-full p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-100 text-left text-xs font-bold text-emerald-900';
+          document.getElementById('matchFeedback').textContent = 'Ahora elige su función a la derecha →';
+        };
+        leftCol.appendChild(b);
+      });
+
+      shuffledRight.forEach(p => {
+        const b = document.createElement('button');
+        b.id = `mr-${p.id}`;
+        b.className = 'w-full p-2.5 rounded-xl border border-slate-200 bg-white hover:border-sky-500 text-left text-[11px] font-medium text-slate-700 transition';
+        b.textContent = p.right;
+        b.onclick = () => {
+          if (b.disabled || !selectedLeft) return;
+          if (selectedLeft === p.id) {
+            const lBtn = document.getElementById(`ml-${p.id}`);
+            lBtn.disabled = true;
+            b.disabled = true;
+            lBtn.className = 'w-full p-2.5 rounded-xl bg-emerald-600 text-white text-left text-xs font-bold opacity-85';
+            b.className = 'w-full p-2.5 rounded-xl bg-emerald-600 text-white text-left text-[11px] font-semibold opacity-85';
+            selectedLeft = null;
+            matchedCount++;
+            document.getElementById('act2ScoreBadge').textContent = `Parejas: ${matchedCount} / 5`;
+            document.getElementById('matchFeedback').textContent = '✅ ¡Pareja correcta!';
+            if (matchedCount === 5) showToast('¡Excelente! Completaste todas las parejas de organelos.');
+          } else {
+            document.getElementById('matchFeedback').textContent = '❌ No coincide, intenta otra función.';
+          }
+        };
+        rightCol.appendChild(b);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. MÓDULO EVALÚATE: CUESTIONARIO DE 10 PREGUNTAS CON RETROALIMENTACIÓN
+    // -------------------------------------------------------------------------
+    const quizQuestions = [
+      {
+        q: '1. ¿Cuál de los siguientes enunciados corresponde a uno de los postulados fundamentales de la Teoría Celular?',
+        options: [
+          'Solo los animales están compuestos por células.',
+          'Toda célula proviene de otra célula preexistente.',
+          'Las células pueden surgir espontáneamente de materia inerte.',
+          'Únicamente las plantas poseen material genético.'
+        ],
+        correct: 1,
+        explanation: 'La teoría celular establece que toda célula se origina a partir de otra célula preexistente mediante división celular.'
+      },
+      {
+        q: '2. ¿Cuál es la principal diferencia estructural entre una célula procariota y una célula eucariota?',
+        options: [
+          'La célula eucariota tiene núcleo definido por membrana; la procariota no.',
+          'La célula procariota es mucho más grande que la eucariota.',
+          'La célula eucariota carece de membrana plasmática.',
+          'Las bacterias son ejemplos de células eucariotas.'
+        ],
+        correct: 0,
+        explanation: 'Las células eucariotas protegen su ADN dentro de un núcleo verdadero, mientras que en las procariotas (bacterias) está disperso en el citoplasma.'
+      },
+      {
+        q: '3. ¿Qué organelo es conocido como la "central energética" de la célula por producir moléculas de ATP?',
+        options: ['El ribosoma', 'La mitocondria', 'El lisosoma', 'La vacuola'],
+        correct: 1,
+        explanation: 'La mitocondria realiza la respiración celular para transformar nutrientes en energía química (ATP).'
+      },
+      {
+        q: '4. ¿Qué estructura está presente en la célula vegetal pero AUSENTE en la célula animal?',
+        options: ['Membrana plasmática', 'Núcleo', 'Cloroplastos y pared celular', 'Citoplasma'],
+        correct: 2,
+        explanation: 'Los cloroplastos (fotosíntesis) y la pared celular de celulosa son exclusivos de las células vegetales.'
+      },
+      {
+        q: '5. ¿Cuál es la función principal de los ribosomas dentro de cualquier célula?',
+        options: [
+          'Almacenar agua y sales minerales.',
+          'Sintetizar o fabricar proteínas.',
+          'Digerir sustancias tóxicas.',
+          'Controlar la entrada de luz solar.'
+        ],
+        correct: 1,
+        explanation: 'Los ribosomas leen la información del ARN mensajero para ensamblar aminoácidos y formar proteínas.'
+      },
+      {
+        q: '6. ¿Cómo se denomina la propiedad de la membrana plasmática que permite elegir qué sustancias entran o salen de la célula?',
+        options: ['Permeabilidad selectiva', 'Fotosíntesis activa', 'División mitótica', 'Rigidez estructural'],
+        correct: 0,
+        explanation: 'La permeabilidad selectiva regula el intercambio de nutrientes y desechos manteniendo el equilibrio interno (homeostasis).'
+      },
+      {
+        q: '7. En el experimento de ósmosis, ¿qué ocurre con una célula vegetal cuando se coloca en un medio hipotónico (agua pura)?',
+        options: [
+          'Estalla inmediatamente por falta de soporte.',
+          'Se vuelve turgente sin estallar gracias a su pared celular.',
+          'Se deshidrata y reduce su tamaño a la mitad.',
+          'Pierde su núcleo celular.'
+        ],
+        correct: 1,
+        explanation: 'El agua ingresa a la vacuola central generando presión de turgencia, pero la pared celular rígida evita que la célula estalle.'
+      },
+      {
+        q: '8. ¿Qué pigmento verde dentro de los cloroplastos permite capturar la energía luminosa del sol?',
+        options: ['Hemoglobina', 'Clorofila', 'Melanina', 'Celulosa'],
+        correct: 1,
+        explanation: 'La clorofila absorbe la luz solar necesaria para transformar agua y dióxido de carbono en glucosa y oxígeno.'
+      },
+      {
+        q: '9. ¿Qué organelo animal contiene enzimas digestivas para degradar desechos y organelos viejos?',
+        options: ['Lisosoma', 'Pared celular', 'Cloroplasto', 'Nucleolo'],
+        correct: 0,
+        explanation: 'Los lisosomas actúan como el sistema digestivo y de reciclaje interno de la célula animal.'
+      },
+      {
+        q: '10. Si observas en el microscopio una muestra con células poliédricas, pared rígida y cloroplastos verdes, ¿a qué organismo pertenece?',
+        options: ['A una bacteria intestinal', 'A un tejido muscular humano', 'A una planta (como la Elodea)', 'A un glóbulo rojo'],
+        correct: 2,
+        explanation: 'La presencia simultánea de pared celular geométrica y cloroplastos confirma que es una célula eucariota vegetal.'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quizQuestionsContainer');
+      container.innerHTML = '';
+      quizQuestions.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.id = `q-card-${qIdx}`;
+        card.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3';
+
+        let optionsHtml = '';
+        item.options.forEach((opt, oIdx) => {
+          optionsHtml += `
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer text-xs sm:text-sm text-slate-700 transition">
+              <input type="radio" name="q${qIdx}" value="${oIdx}" class="accent-indigo-600 w-4 h-4 shrink-0" />
+              <span>${opt}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <p class="font-bold text-slate-800 text-sm sm:text-base">${item.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+          <div id="q-feedback-${qIdx}" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function submitQuiz(e) {
+      e.preventDefault();
+      let score = 0;
+      let unanswered = 0;
+
+      quizQuestions.forEach((item, qIdx) => {
+        const selected = document.querySelector(`input[name="q${qIdx}"]:checked`);
+        if (!selected) unanswered++;
+      });
+
+      if (unanswered > 0) {
+        showToast(`Te faltan ${unanswered} pregunta(s) por responder antes de calificar.`, 'warning');
+        return;
+      }
+
+      quizQuestions.forEach((item, qIdx) => {
+        const selected = parseInt(document.querySelector(`input[name="q${qIdx}"]:checked`).value, 10);
+        const fb = document.getElementById(`q-feedback-${qIdx}`);
+        const card = document.getElementById(`q-card-${qIdx}`);
+        fb.classList.remove('hidden');
+
+        if (selected === item.correct) {
+          score++;
+          card.className = 'p-5 rounded-2xl bg-emerald-50/70 border-2 border-emerald-400 space-y-3';
+          fb.className = 'p-3 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-medium';
+          fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${item.explanation}`;
+        } else {
+          card.className = 'p-5 rounded-2xl bg-rose-50/70 border-2 border-rose-300 space-y-3';
+          fb.className = 'p-3 rounded-xl bg-rose-100 text-rose-900 text-xs font-medium';
+          fb.innerHTML = `❌ <strong>Respuesta incorrecta.</strong> La opción correcta es: <em>"${item.options[item.correct]}"</em>. ${item.explanation}`;
+        }
+      });
+
+      const studentName = document.getElementById('studentQuizName').value.trim() || 'Estudiante Explorador';
+      document.getElementById('quizStudentDisplay').textContent = `Estudiante: ${studentName}`;
+      document.getElementById('quizFinalScore').textContent = `${score} / 10`;
+      document.getElementById('quizPerformanceMsg').textContent = score >= 8
+        ? '¡Desempeño Superior! Dominas la estructura y funcionamiento de la célula.'
+        : score >= 6
+        ? '¡Buen trabajo! Has aprobado la evaluación. Revisa la retroalimentación para fortalecer tus conocimientos.'
+        : 'Te recomendamos repasar el módulo Aprende y volver a intentarlo para alcanzar una mayor puntuación.';
+
+      const resultBox = document.getElementById('quizResultBox');
+      resultBox.classList.remove('hidden');
+      resultBox.scrollIntoView({ behavior: 'smooth' });
+      showToast(`Evaluación calificada: ${score}/10 aciertos.`);
+    }
+
+    function resetQuiz() {
+      document.getElementById('quizForm').reset();
+      document.getElementById('quizResultBox').classList.add('hidden');
+      renderQuiz();
+    }
+
+    // -------------------------------------------------------------------------
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // -------------------------------------------------------------------------
+    window.onload = function () {
+      loadAuthors();
+      renderOrganelleUI();
+      renderVideoChaptersList();
+      drawVideoFrame(0);
+      updateMicroscope();
+      initActivity1();
+      initActivity2();
+      renderQuiz();
+      drawScratchIdle();
+
+      const savedLab = localStorage.getItem('cd_lab_guide');
+      if (savedLab) {
+        try {
+          const parsed = JSON.parse(savedLab);
+          document.getElementById('labQ1').value = parsed.q1 || '';
+          document.getElementById('labQ2').value = parsed.q2 || '';
+          document.getElementById('labQ3').value = parsed.q3 || '';
+        } catch (err) {}
+      }
+    };
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('tab-experimenta').classList.contains('active')) updateMicroscope();
+      if (document.getElementById('tab-observa').classList.contains('active')) drawVideoFrame(videoCurrentTime);
+      if (document.getElementById('tab-juega').classList.contains('active') && !scratchInterval) drawScratchIdle();
+    });
+  </script>
+</body>
+</html>
